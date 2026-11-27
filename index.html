@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Sales Dashboard &amp; Report Maker — Interactive Demo</title>
+<meta name="description" content="A sample sales dashboard for an outdoor-gear store: revenue, orders and top products by week, month or quarter — plus a one-click sales report you can copy. Interactive demo by Aqua Ter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-name">Aqua Ter <span class="brand-sep">·</span> Sales Dashboard Studio</span>
+    </div>
+    <span class="badge">Interactive demo · Sample data</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Your sales, read back to you — in plain English.</h1>
+    <p class="lede">This is a sample dashboard for <strong>Northwind Outdoor Co.</strong>, a fictional outdoor-gear store. Switch the period, filter by category or channel, and every number and chart moves with it. Press “Generate report” and the dashboard writes the summary for you — ready to copy into an email or a team chat.</p>
+  </section>
+
+  <section class="card controls" aria-label="Dashboard controls">
+    <div class="control-row">
+      <div class="field">
+        <span class="field-label" id="periodLabel">Period</span>
+        <div class="seg" role="group" aria-labelledby="periodLabel">
+          <button type="button" data-period="week">Week</button>
+          <button type="button" data-period="month" class="active">Month</button>
+          <button type="button" data-period="quarter">Quarter</button>
+        </div>
+      </div>
+      <label class="field">
+        <span class="field-label">Category</span>
+        <select id="categorySelect"></select>
+      </label>
+      <div class="field">
+        <span class="field-label" id="channelLabel">Channel</span>
+        <div class="seg seg-wrap" role="group" aria-labelledby="channelLabel">
+          <button type="button" data-channel="all" class="active">All channels</button>
+          <button type="button" data-channel="online">Online store</button>
+          <button type="button" data-channel="marketplace">Marketplace</button>
+          <button type="button" data-channel="social">Social shop</button>
+        </div>
+      </div>
+      <label class="field field-goal">
+        <span class="field-label">Monthly revenue goal ($)</span>
+        <input id="goalInput" type="number" min="1000" step="1000" value="100000">
+        <span class="field-hint">Change the goal and the progress bar moves.</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="Key figures">
+    <div class="card kpi">
+      <span class="kpi-label">Revenue</span>
+      <span class="kpi-value" id="kpiRevenue">—</span>
+      <span class="kpi-delta flat" id="kpiRevenueDelta">—</span>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">Orders</span>
+      <span class="kpi-value" id="kpiOrders">—</span>
+      <span class="kpi-delta flat" id="kpiOrdersDelta">—</span>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">Avg. order value</span>
+      <span class="kpi-value" id="kpiAov">—</span>
+      <span class="kpi-delta flat" id="kpiAovDelta">—</span>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">Conversion rate</span>
+      <span class="kpi-value" id="kpiConv">—</span>
+      <span class="kpi-delta flat" id="kpiConvDelta">—</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="card chart-card" aria-labelledby="chartTitle">
+      <div class="card-head">
+        <h2 id="chartTitle">Sales trend</h2>
+        <span class="card-total" id="chartTotal">—</span>
+      </div>
+      <p class="card-sub">Revenue per day — hover a bar for the exact figure. The teal bar is the best day in the period.</p>
+      <div id="chartWrap" aria-live="polite"></div>
+      <p class="ai-note" id="chartNote"></p>
+    </section>
+
+    <section class="card" aria-labelledby="topTitle">
+      <div class="card-head">
+        <h2 id="topTitle">Top products</h2>
+        <span class="card-hint">Ranked by revenue</span>
+      </div>
+      <p class="card-sub">Click a product to make the next report lead with it.</p>
+      <div id="topProductsList"></div>
+      <p class="focus-hint" id="focusHint">Click a product to make the next report lead with it.</p>
+    </section>
+  </div>
+
+  <div class="layout layout-two">
+    <section class="card" aria-labelledby="channelTitle">
+      <div class="card-head">
+        <h2 id="channelTitle">Where sales come from</h2>
+      </div>
+      <p class="card-sub">Revenue by channel for the selected period and category.</p>
+      <div id="channelList"></div>
+    </section>
+
+    <section class="card" aria-labelledby="glanceTitle">
+      <div class="card-head">
+        <h2 id="glanceTitle">Month at a glance</h2>
+      </div>
+      <dl class="glance">
+        <div><dt>Best day</dt><dd id="glanceBestDay">—</dd></div>
+        <div><dt>Best category</dt><dd id="glanceBestCategory">—</dd></div>
+      </dl>
+      <div class="goal-block">
+        <div class="goal-head"><span>Monthly goal</span><span id="glanceGoalText">—</span></div>
+        <div class="goal-bar"><span id="glanceGoalBar"></span></div>
+        <p class="goal-pace" id="glancePace">—</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card report-card" aria-labelledby="reportTitle">
+    <div class="card-head">
+      <h2 id="reportTitle">Sales report, written for you</h2>
+      <span class="card-hint">Copy it, paste it, send it</span>
+    </div>
+    <p class="card-sub">The report is built from the numbers above — same period, same filters, same focus product. Nothing is invented.</p>
+    <div class="report-controls">
+      <div class="field">
+        <span class="field-label" id="styleLabel">Report style</span>
+        <div class="seg" role="group" aria-labelledby="styleLabel">
+          <button type="button" data-style="executive" class="active">Executive summary</button>
+          <button type="button" data-style="full">Full report</button>
+        </div>
+      </div>
+      <button id="generateBtn" class="btn-primary" type="button">Generate report</button>
+    </div>
+    <textarea id="reportOutput" rows="12" readonly aria-label="Generated sales report" placeholder="Your report will appear here. Choose a period and a style, then press “Generate report”."></textarea>
+    <div class="report-actions">
+      <button id="copyBtn" class="btn-ghost" type="button" disabled>Copy report</button>
+      <button id="downloadBtn" class="btn-ghost" type="button" disabled>Download .txt</button>
+      <span class="report-meta" id="reportMeta">No report yet — pick a period above, then generate one.</span>
+    </div>
+  </section>
+
+  <section class="how">
+    <details>
+      <summary>How this demo works</summary>
+      <p><strong>The data is a sample.</strong> Northwind Outdoor Co. is a fictional store; 182 days of sales were generated in the browser from a fixed seed, so the numbers are the same on every visit — and they are not anyone's real sales.</p>
+      <ul>
+        <li><strong>Period</strong> — Week (7 days), Month (30 days) or Quarter (13 weeks). Every KPI, the chart, the product ranking and the channel split are recalculated; each delta compares against the previous period of the same length.</li>
+        <li><strong>Category &amp; channel</strong> — filter to one category (Gear, Apparel, Accessories) or one channel and the whole dashboard follows.</li>
+        <li><strong>Monthly goal</strong> — set your own target and the progress bar and the report's goal section update.</li>
+        <li><strong>Top products</strong> — click any product and the next report opens with a paragraph about it.</li>
+        <li><strong>The report</strong> — Executive summary fits in an email; Full report adds the product table, channels, what stands out, and what to do next. Both are written from your filtered numbers, not from a template with blanks.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p><strong>Sample data:</strong> Northwind Outdoor Co. is fictional and every figure on this page is generated sample data for demonstration only — not a real store's sales, and not a promise of results. In a real run, the dashboard connects to your store's own sales data (Shopify, WooCommerce, marketplace exports) and the report is written from that.</p>
+  <p>Built by <strong>Aqua Ter</strong> · AI sales dashboards &amp; reports for online stores · Pricing is agreed after scope is clear — no fixed price upfront.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
